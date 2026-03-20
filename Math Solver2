@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusHub | Your Study Space</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #333;
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --accent: #ff7675;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        h1 { margin-bottom: 5px; color: var(--primary); }
+        h3 { margin-top: 0; border-bottom: 2px solid var(--bg); padding-bottom: 10px; }
+
+        /* Pomodoro Timer */
+        #timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--accent);
+        }
+
+        .controls { display: flex; justify-content: center; gap: 10px; }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-start { background: var(--primary); color: white; }
+        .btn-reset { background: var(--bg); color: var(--text); }
+
+        /* To-Do List */
+        .todo-input-group { display: flex; gap: 5px; margin-bottom: 15px; }
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        ul { list-style: none; padding: 0; }
+        li {
+            background: var(--bg);
+            margin-bottom: 5px;
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-btn { color: var(--accent); cursor: pointer; font-weight: bold; }
+
+        /* Notepad */
+        textarea {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            box-sizing: border-box;
+            resize: none;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>FocusHub</h1>
+    <p>Success starts with one focused minute.</p>
+
+    <div class="container">
+        <div class="card">
+            <h3>Pomodoro Timer</h3>
+            <div id="timer-display">25:00</div>
+            <div class="controls">
+                <button class="btn-start" onclick="toggleTimer()" id="timer-btn">Start</button>
+                <button class="btn-reset" onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Tasks</h3>
+            <div class="todo-input-group">
+                <input type="text" id="todo-input" placeholder="What's next?">
+                <button class="btn-start" onclick="addTodo()">Add</button>
+            </div>
+            <ul id="todo-list"></ul>
+        </div>
+
+        <div class="card">
+            <h3>Quick Notes</h3>
+            <textarea id="notepad" placeholder="Jot down ideas..." oninput="saveNotes()"></textarea>
+            <p style="font-size: 0.8rem; color: #888;">*Auto-saves to your browser</p>
+        </div>
+    </div>
+
+    <script>
+        // --- POMODORO LOGIC ---
+        let timeLeft = 25 * 60;
+        let timerId = null;
+
+        function updateDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timer-display').innerText = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+                btn.innerText = "Start";
+            } else {
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(timerId);
+                        alert("Time's up! Take a break.");
+                    }
+                }, 1000);
+                btn.innerText = "Pause";
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            timeLeft = 25 * 60;
+            updateDisplay();
+            document.getElementById('timer-btn').innerText = "Start";
+        }
+
+        // --- TODO LOGIC ---
+        function addTodo() {
+            const input = document.getElementById('todo-input');
+            if (!input.value) return;
+            
+            const li = document.createElement('li');
+            li.innerHTML = `${input.value} <span class="delete-btn" onclick="this.parentElement.remove()">✕</span>`;
+            document.getElementById('todo-list').appendChild(li);
+            input.value = "";
+        }
+
+        // --- NOTEPAD LOGIC ---
+        function saveNotes() {
+            localStorage.setItem('focusNotes', document.getElementById('notepad').value);
+        }
+
+        // Load notes on startup
+        window.onload = () => {
+            document.getElementById('notepad').value = localStorage.getItem('focusNotes') || "";
+        };
+    </script>
+</body>
+</html>
